@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Sales Tracker</title>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#09090b;color:#fafafa;font-family:Georgia,serif;font-size:13px;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:#17171a;}
+  ::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px;}
+  select,input,textarea{font-family:Georgia,serif;}
+  table{border-collapse:collapse;width:100%;}
+  a{color:inherit;text-decoration:none;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const{useState,useEffect}=React;
+const h=React.createElement;
+
+const C={
+  bg:"#09090b",surface:"#111113",card:"#17171a",cardHover:"#1e1e22",
+  border:"#27272a",accent:"#e8c468",text:"#fafafa",textMid:"#a1a1aa",textDim:"#52525b",
+  green:"#4ade80",red:"#f87171",blue:"#60a5fa",orange:"#fb923c",
+  purple:"#c084fc",teal:"#2dd4bf",rose:"#fb7185",lime:"#a3e635",
+};
+const SC={
+  "Food & Beverage":C.orange,"Apparel":C.blue,"Health & Beauty":C.rose,
+  "Fitness":C.lime,"Services":C.purple,"Entertainment":C.teal,
+  "Specialty Retail":C.accent,"General Retail":C.textMid,"Other":C.textDim,
+};
+const SECTORS=Object.keys(SC);
+const SK="cre_portfolio_v2";
+
+const DEMO=[
+  {id:"t1",property:"Westfield Plaza",tenantName:"Blue Anchor Café",unit:"101",sqft:1800,sector:"Food & Beverage",reportingRequired:true,frequency:"Monthly",dueDayOfMonth:15,breakpointSales:500000,percentRent:6,naturalBreakpoint:true,annualBaseRent:30000,notes:"Gross sales; exclude alcohol",
+   salesHistory:[{period:"2023-01",amount:34200},{period:"2023-02",amount:37100},{period:"2023-03",amount:39800},{period:"2023-04",amount:42000},{period:"2023-05",amount:44500},{period:"2023-06",amount:47200},{period:"2023-07",amount:48900},{period:"2023-08",amount:46300},{period:"2023-09",amount:43100},{period:"2023-10",amount:45800},{period:"2023-11",amount:50200},{period:"2023-12",amount:55600},{period:"2024-01",amount:38200},{period:"2024-02",amount:41500},{period:"2024-03",amount:44800},{period:"2024-04",amount:47200}]},
+  {id:"t2",property:"Westfield Plaza",tenantName:"Stride Athletics",unit:"205",sqft:3200,sector:"Apparel",reportingRequired:true,frequency:"Quarterly",dueDayOfMonth:30,breakpointSales:1200000,percentRent:5,naturalBreakpoint:false,annualBaseRent:72000,notes:"",
+   salesHistory:[{period:"2023-Q1",amount:268000},{period:"2023-Q2",amount:291000},{period:"2023-Q3",amount:315000},{period:"2023-Q4",amount:342000},{period:"2024-Q1",amount:285000},{period:"2024-Q2",amount:310000}]},
+  {id:"t3",property:"Harbor Commons",tenantName:"Nourish Kitchen",unit:"A-3",sqft:2100,sector:"Food & Beverage",reportingRequired:true,frequency:"Monthly",dueDayOfMonth:10,breakpointSales:750000,percentRent:7,naturalBreakpoint:true,annualBaseRent:52500,notes:"Calendar year reporting",
+   salesHistory:[{period:"2023-01",amount:55000},{period:"2023-02",amount:52400},{period:"2023-03",amount:61000},{period:"2023-04",amount:63500},{period:"2023-05",amount:66800},{period:"2023-06",amount:70200},{period:"2023-07",amount:72100},{period:"2023-08",amount:69400},{period:"2023-09",amount:65000},{period:"2023-10",amount:67800},{period:"2023-11",amount:74200},{period:"2023-12",amount:80500},{period:"2024-01",amount:62000},{period:"2024-02",amount:58500},{period:"2024-03",amount:71000}]},
+  {id:"t4",property:"Harbor Commons",tenantName:"TechHub Cowork",unit:"B-12",sqft:4800,sector:"Services",reportingRequired:false,frequency:"N/A",dueDayOfMonth:null,breakpointSales:null,percentRent:null,naturalBreakpoint:false,annualBaseRent:96000,notes:"Fixed rent only",salesHistory:[]},
+  {id:"t5",property:"Harbor Commons",tenantName:"Glow Studio",unit:"A-7",sqft:1200,sector:"Health & Beauty",reportingRequired:true,frequency:"Monthly",dueDayOfMonth:15,breakpointSales:360000,percentRent:8,naturalBreakpoint:true,annualBaseRent:28800,notes:"",
+   salesHistory:[{period:"2023-01",amount:28500},{period:"2023-02",amount:29100},{period:"2023-03",amount:31200},{period:"2023-04",amount:32800},{period:"2023-05",amount:34500},{period:"2023-06",amount:36100},{period:"2023-07",amount:35400},{period:"2023-08",amount:33200},{period:"2023-09",amount:31800},{period:"2023-10",amount:34000},{period:"2023-11",amount:37600},{period:"2023-12",amount:40200},{period:"2024-01",amount:31000},{period:"2024-02",amount:32400},{period:"2024-03",amount:35800}]},
+  {id:"t6",property:"Westfield Plaza",tenantName:"Iron & Oak Fitness",unit:"LL-1",sqft:6500,sector:"Fitness",reportingRequired:true,frequency:"Quarterly",dueDayOfMonth:30,breakpointSales:800000,percentRent:4,naturalBreakpoint:false,annualBaseRent:91000,notes:"",
+   salesHistory:[{period:"2023-Q1",amount:185000},{period:"2023-Q2",amount:198000},{period:"2023-Q3",amount:212000},{period:"2023-Q4",amount:225000},{period:"2024-Q1",amount:195000},{period:"2024-Q2",amount:208000}]},
+];
+
+/* ── helpers ── */
+function loadD(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch{}return null;}
+function saveD(d){try{localStorage.setItem(SK,JSON.stringify(d));}catch{}}
+function exportJSON(tenants){const b=new Blob([JSON.stringify(tenants,null,2)],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="portfolio-data.json";a.click();URL.revokeObjectURL(u);}
+function ttm(t){return[...t.salesHistory].sort((a,b)=>b.period.localeCompare(a.period)).slice(0,12).reduce((s,r)=>s+r.amount,0);}
+function pctRent(t){if(!t.reportingRequired||!t.breakpointSales||!t.percentRent)return 0;const s=ttm(t),ex=s-t.breakpointSales;return ex>0?ex*(t.percentRent/100):0;}
+function occ(t){const s=ttm(t);if(!s)return null;return((t.annualBaseRent||0)+pctRent(t))/s*100;}
+function psf(t){const s=ttm(t);if(!s||!t.sqft)return null;return s/t.sqft;}
+function yoy(t){const hs=[...t.salesHistory].sort((a,b)=>a.period.localeCompare(b.period));if(hs.length<2)return null;const r=hs.slice(-6),p=hs.slice(-12,-6);if(!p.length)return null;const rs=r.reduce((s,x)=>s+x.amount,0),ps=p.reduce((s,x)=>s+x.amount,0);return ps?((rs-ps)/ps)*100:null;}
+function mom(t){const hs=[...t.salesHistory].sort((a,b)=>a.period.localeCompare(b.period));if(hs.length<2)return null;const l=hs[hs.length-1].amount,p=hs[hs.length-2].amount;return p?((l-p)/p)*100:null;}
+function nxtDue(t){
+  if(!t.reportingRequired||t.frequency==="N/A")return null;
+  const now=new Date(),day=t.dueDayOfMonth||15;
+  if(t.frequency==="Monthly"){let d=new Date(now.getFullYear(),now.getMonth(),day);if(d<now)d=new Date(now.getFullYear(),now.getMonth()+1,day);return d;}
+  if(t.frequency==="Quarterly"){const qe=[2,5,8,11],m=now.getMonth(),nq=qe.find(q=>q>=m)??qe[0]+12,yr=nq>11?now.getFullYear()+1:now.getFullYear();return new Date(yr,nq%12,day);}
+  if(t.frequency==="Annual"){let d=new Date(now.getFullYear(),11,day);if(d<now)d=new Date(now.getFullYear()+1,11,day);return d;}
+  return null;
+}
+function dU(d){if(!d)return null;return Math.ceil((d-new Date())/864e5);}
+const fmt=n=>n==null?"—":"$"+n.toLocaleString("en-US",{maximumFractionDigits:0});
+const fmtp=n=>n==null?"—":n.toFixed(1)+"%";
+const fmtd=d=>d?d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"—";
+
+/* ── small components ── */
+function Tag({color,children,small}){return h("span",{style:{background:color+"22",color,border:`1px solid ${color}44`,borderRadius:4,fontSize:small?10:11,fontWeight:700,padding:small?"1px 6px":"2px 9px",letterSpacing:"0.05em",textTransform:"uppercase",whiteSpace:"nowrap"}},children);}
+function GB({val}){if(val==null)return h("span",{style:{color:C.textDim}},"—");return h("span",{style:{color:val>=0?C.green:C.red,fontWeight:700,fontSize:12}},(val>=0?"+":"")+val.toFixed(1)+"%");}
+function OccBar({val}){
+  if(val==null)return h("span",{style:{color:C.textDim,fontSize:12}},"—");
+  const col=val<10?C.blue:val<15?C.green:val<20?C.orange:C.red;
+  return h("div",{style:{display:"flex",alignItems:"center",gap:6}},
+    h("div",{style:{flex:1,height:4,background:C.border,borderRadius:2,overflow:"hidden"}},h("div",{style:{width:Math.min(val/25*100,100)+"%",height:"100%",background:col,borderRadius:2}})),
+    h("span",{style:{fontSize:12,color:col,fontWeight:700,minWidth:36}},fmtp(val))
+  );
+}
+function Spark({data,color,w=110,ht=32}){
+  if(!data||data.length<2)return h("span",{style:{color:C.textDim,fontSize:10}},"—");
+  const vals=data.map(d=>d.amount),mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*w},${ht-((v-mn)/rng)*(ht-6)-3}`).join(" ");
+  const last=vals[vals.length-1],prev=vals[vals.length-2],tc=last>=prev?color:C.red;
+  const lpt=pts.split(" ").pop().split(",");
+  return h("svg",{width:w,height:ht,style:{overflow:"visible"}},
+    h("polyline",{points:pts,fill:"none",stroke:tc,strokeWidth:1.5,strokeLinejoin:"round",opacity:0.85}),
+    h("circle",{cx:lpt[0],cy:lpt[1],r:2.5,fill:tc})
+  );
+}
+function TrendChart({t}){
+  const hs=[...t.salesHistory].sort((a,b)=>a.period.localeCompare(b.period));
+  if(hs.length<2)return h("div",{style:{color:C.textDim,textAlign:"center",padding:"30px 0",fontSize:12}},"Not enough data");
+  const W=460,H=155,PL=56,PR=10,PT=8,PB=34;
+  const vals=hs.map(d=>d.amount),mn=Math.min(...vals)*0.92,mx=Math.max(...vals)*1.05;
+  const px=i=>PL+(i/(hs.length-1))*(W-PL-PR),py=v=>H-PB-((v-mn)/(mx-mn))*(H-PT-PB);
+  const pts=hs.map((d,i)=>`${px(i)},${py(d.amount)}`).join(" ");
+  const fill=`${px(0)},${H-PB} `+pts+` ${px(hs.length-1)},${H-PB}`;
+  const col=SC[t.sector]||C.accent;
+  return h("svg",{width:"100%",viewBox:`0 0 ${W} ${H}`,style:{fontFamily:"Georgia,serif"}},
+    Array.from({length:4},(_,i)=>{const v=mn+(mx-mn)*(i/3),yy=py(v);return h("g",{key:i},h("line",{x1:PL,x2:W-PR,y1:yy,y2:yy,stroke:C.border,strokeWidth:0.5}),h("text",{x:PL-5,y:yy+4,textAnchor:"end",fontSize:9,fill:C.textDim},"$"+(v/1000).toFixed(0)+"k"));}),
+    h("polygon",{points:fill,fill:col,opacity:0.07}),
+    h("polyline",{points:pts,fill:"none",stroke:col,strokeWidth:2,strokeLinejoin:"round"}),
+    hs.map((d,i)=>h("circle",{key:i,cx:px(i),cy:py(d.amount),r:2.5,fill:col})),
+    hs.filter((_,i)=>i===0||i===hs.length-1||i%Math.ceil(hs.length/5)===0).map((d,_,arr,i=hs.indexOf(d))=>h("text",{key:d.period,x:px(i),y:H-PB+13,textAnchor:"middle",fontSize:8.5,fill:C.textDim},d.period))
+  );
+}
+function SectorBar({label,value,max,color,sub}){
+  return h("div",{style:{marginBottom:12}},
+    h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4,fontSize:12}},
+      h("span",{style:{color:C.text,fontWeight:600}},label),
+      h("div",{style:{display:"flex",gap:14,alignItems:"center"}},sub&&h("span",{style:{color:C.textMid,fontSize:11}},sub),h("span",{style:{color,fontWeight:700}},fmt(value)))
+    ),
+    h("div",{style:{height:5,background:C.border,borderRadius:3,overflow:"hidden"}},h("div",{style:{width:(max>0?(value/max)*100:0)+"%",height:"100%",background:color,borderRadius:3}}))
+  );
+}
+
+/* ── form helpers ── */
+function Inp({value,onChange,placeholder,style={}}){return h("input",{value:value||"",onChange:ev=>onChange(ev.target.value),placeholder,style:{background:C.bg,border:`1px solid ${C.border}`,color:C.text,borderRadius:6,padding:"8px 11px",fontSize:13,outline:"none",fontFamily:"inherit",width:"100%",...style}});}
+function Sel({value,onChange,children,style={}}){return h("select",{value:value||"",onChange:ev=>onChange(ev.target.value),style:{background:C.bg,border:`1px solid ${C.border}`,color:C.text,borderRadius:6,padding:"8px 11px",fontSize:13,fontFamily:"inherit",outline:"none",width:"100%",...style}},children);}
+function Btn({onClick,children,variant="primary",style={}}){
+  const base={border:"none",borderRadius:6,padding:"8px 18px",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"};
+  const v=variant==="primary"?{background:C.accent,color:"#09090b"}:variant==="danger"?{background:"transparent",color:C.red,border:`1px solid ${C.red}44`}:{background:"transparent",color:C.text,border:`1px solid ${C.border}`};
+  return h("button",{onClick,style:{...base,...v,...style}},children);
+}
+function Modal({title,onClose,children,wide}){
+  return h("div",{onClick:onClose,style:{position:"fixed",inset:0,background:"#000c",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:20,overflowY:"auto"}},
+    h("div",{onClick:ev=>ev.stopPropagation(),style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:24,width:"100%",maxWidth:wide?820:660,maxHeight:"92vh",overflowY:"auto",margin:"auto"}},
+      h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
+        h("div",{style:{fontSize:16,fontWeight:800,letterSpacing:"-0.02em"}},title),
+        h("button",{onClick:onClose,style:{background:"none",border:"none",color:C.textMid,cursor:"pointer",fontSize:22,lineHeight:1}},"×")
+      ),
+      children
+    )
+  );
+}
+
+/* ── PDF to base64 ── */
+function readFileAsBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(",")[1]);
+    r.onerror=()=>rej(new Error("File read failed"));
+    r.readAsDataURL(file);
+  });
+}
+
+/* ── AI Modal ── */
+function AIModal({onClose,onAdd,existing}){
+  const[tab,setTab]=useState("lease");
+  const[inputMode,setInputMode]=useState("pdf"); // "pdf" | "text"
+  const[text,setText]=useState("");
+  const[pdfFile,setPdfFile]=useState(null);
+  const[pdfName,setPdfName]=useState("");
+  const[loading,setLoading]=useState(false);
+  const[loadingMsg,setLoadingMsg]=useState("");
+  const[result,setResult]=useState(null);
+  const[error,setError]=useState("");
+  const[dragOver,setDragOver]=useState(false);
+
+  function handleFileDrop(ev){
+    ev.preventDefault();setDragOver(false);
+    const file=ev.dataTransfer?.files[0]||ev.target.files[0];
+    if(!file)return;
+    if(file.type!=="application/pdf"){setError("Please upload a PDF file.");return;}
+    setPdfFile(file);setPdfName(file.name);setError("");setResult(null);
+  }
+
+  async function parse(){
+    const hasInput=(inputMode==="pdf"&&pdfFile)||(inputMode==="text"&&text.trim());
+    if(!hasInput)return;
+    setLoading(true);setError("");setResult(null);
+    const names=existing.map(t=>`"${t.tenantName}" id:${t.id}`).join(", ");
+
+    const sysLease=`You are extracting commercial lease data for a real estate portfolio dashboard.
+Return ONLY a valid JSON array — no markdown, no backticks, no explanation.
+Each object must have exactly these keys:
+  property (string), tenantName (string), unit (string), sqft (number|null),
+  sector (one of: ${SECTORS.join(", ")}),
+  reportingRequired (boolean), frequency ("Monthly"|"Quarterly"|"Annual"|"N/A"),
+  dueDayOfMonth (number|null), breakpointSales (number|null),
+  percentRent (number|null — the percentage figure e.g. 6 for 6%),
+  naturalBreakpoint (boolean), annualBaseRent (number|null), notes (string).
+Extract ALL tenants found. Infer sector from tenant type/description. Use null for missing values.
+Focus especially on: Gross Sales reporting obligations, percentage rent clauses, breakpoint amounts, reporting deadlines.`;
+
+    const sysSales=`Extract sales data from the provided content.
+Return ONLY a valid JSON array — no markdown, no backticks, no explanation.
+Each object: {tenantId (match to known tenants if possible), tenantName (string), period ("YYYY-MM" for monthly or "YYYY-QN" for quarterly e.g. "2024-Q1"), amount (number)}.
+Known tenants: ${names||"none"}.`;
+
+    try{
+      let messages;
+      if(inputMode==="pdf"&&pdfFile){
+        setLoadingMsg("Reading PDF…");
+        const b64=await readFileAsBase64(pdfFile);
+        const userPrompt=tab==="lease"
+          ?"Extract all tenant sales reporting requirements and percentage rent clauses from this lease agreement."
+          :"Extract all sales figures and reporting data from this document.";
+        messages=[{role:"user",content:[
+          {type:"document",source:{type:"base64",media_type:"application/pdf",data:b64}},
+          {type:"text",text:userPrompt}
+        ]}];
+      } else {
+        messages=[{role:"user",content:text}];
+      }
+      setLoadingMsg("Analyzing with AI…");
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,
+          system:tab==="lease"?sysLease:sysSales,messages})});
+      const d=await res.json();
+      if(d.error)throw new Error(d.error.message||"API error");
+      const txt=d.content?.find(b=>b.type==="text")?.text||"";
+      const clean=txt.replace(/```json|```/g,"").trim();
+      const parsed=JSON.parse(clean);
+      setResult(Array.isArray(parsed)?parsed:[parsed]);
+    }catch(e){
+      setError("Could not parse: "+(e.message||"Unknown error")+". Try a different file or paste text instead.");
+    }
+    setLoading(false);setLoadingMsg("");
+  }
+
+  const tabBtn=(v,label)=>h("button",{onClick:()=>{setTab(v);setResult(null);setText("");setPdfFile(null);setPdfName("");},
+    style:{padding:"7px 15px",borderRadius:6,cursor:"pointer",fontSize:12,fontWeight:700,
+      background:tab===v?C.accent:"transparent",color:tab===v?"#09090b":C.textMid,border:"none",fontFamily:"inherit"}},label);
+  const modeBtn=(v,label)=>h("button",{onClick:()=>{setInputMode(v);setResult(null);setError("");},
+    style:{padding:"5px 14px",borderRadius:20,cursor:"pointer",fontSize:11,fontWeight:700,
+      background:inputMode===v?C.borderHi||"#3f3f46":"transparent",
+      color:inputMode===v?C.text:C.textMid,border:`1px solid ${C.border}`,fontFamily:"inherit"}},label);
+
+  const canSubmit=!loading&&((inputMode==="pdf"&&pdfFile)||(inputMode==="text"&&text.trim()));
+
+  return h(Modal,{title:"AI Import",onClose},
+    /* Tab row */
+    h("div",{style:{display:"flex",gap:6,marginBottom:16}},
+      tabBtn("lease","📄 Lease PDF"),
+      tabBtn("sales","📊 Sales Report")
+    ),
+
+    /* Input mode toggle */
+    tab==="lease"&&h("div",{style:{display:"flex",gap:6,marginBottom:14,alignItems:"center"}},
+      h("span",{style:{fontSize:11,color:C.textMid,marginRight:4}},"Input:"),
+      modeBtn("pdf","📎 Upload PDF"),
+      modeBtn("text","✏️ Paste Text")
+    ),
+
+    /* PDF drop zone */
+    (tab==="lease"&&inputMode==="pdf")&&h("div",null,
+      h("div",{
+        onDragOver:ev=>{ev.preventDefault();setDragOver(true);},
+        onDragLeave:()=>setDragOver(false),
+        onDrop:handleFileDrop,
+        style:{border:`2px dashed ${dragOver?C.accent:C.border}`,borderRadius:10,
+          padding:"32px 20px",textAlign:"center",cursor:"pointer",marginBottom:12,
+          background:dragOver?C.accent+"0a":C.bg,transition:"all 0.2s"}},
+        h("div",{style:{fontSize:28,marginBottom:8}},"📄"),
+        pdfName
+          ? h("div",null,
+              h("div",{style:{color:C.green,fontWeight:700,fontSize:13,marginBottom:4}},"✓ "+pdfName),
+              h("div",{style:{color:C.textMid,fontSize:11}},"Ready to extract — click below or drop another file to replace")
+            )
+          : h("div",null,
+              h("div",{style:{color:C.text,fontWeight:700,fontSize:13,marginBottom:4}},"Drop lease PDF here"),
+              h("div",{style:{color:C.textMid,fontSize:11,marginBottom:12}},"or click to browse"),
+              h("label",{style:{background:C.accent,color:"#09090b",borderRadius:6,padding:"7px 18px",
+                fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit",display:"inline-block"}},
+                "Browse Files",
+                h("input",{type:"file",accept:".pdf,application/pdf",onChange:handleFileDrop,style:{display:"none"}})
+              )
+            )
+      ),
+      pdfName&&h("div",{style:{display:"flex",gap:8,alignItems:"center",marginBottom:12}},
+        h("label",{style:{background:"transparent",color:C.text,border:`1px solid ${C.border}`,
+          borderRadius:6,padding:"7px 14px",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}},
+          "Choose Different File",
+          h("input",{type:"file",accept:".pdf,application/pdf",onChange:handleFileDrop,style:{display:"none"}})
+        ),
+        h("span",{style:{fontSize:11,color:C.textMid}},"Supports any standard lease PDF")
+      )
+    ),
+
+    /* Text paste area — leases */
+    (tab==="lease"&&inputMode==="text")&&h("textarea",{value:text,onChange:ev=>setText(ev.target.value),
+      placeholder:"e.g. Tenant: Blue Anchor Café, Unit 101, 1800 SF. Food & Beverage. Monthly gross sales reporting due 15th. 6% overage on sales exceeding $500,000. Base rent $2,500/mo...",
+      style:{width:"100%",minHeight:130,background:C.bg,border:`1px solid ${C.border}`,color:C.text,
+        borderRadius:8,padding:"10px 12px",fontSize:12,fontFamily:"inherit",resize:"vertical",outline:"none",marginBottom:12}}),
+
+    /* Sales tab — always text */
+    tab==="sales"&&h("div",null,
+      h("p",{style:{color:C.textMid,fontSize:12,marginBottom:10}},"Paste sales reports, Excel rows, or any format listing tenant sales by period."),
+      h("textarea",{value:text,onChange:ev=>setText(ev.target.value),
+        placeholder:"e.g. Blue Anchor Café – March 2024: $44,800\nStride Athletics – Q2 2024: $310,000\nNourish Kitchen – March 2024: $71,000",
+        style:{width:"100%",minHeight:130,background:C.bg,border:`1px solid ${C.border}`,color:C.text,
+          borderRadius:8,padding:"10px 12px",fontSize:12,fontFamily:"inherit",resize:"vertical",outline:"none",marginBottom:12}})
+    ),
+
+    /* Extract button */
+    h("button",{onClick:parse,disabled:!canSubmit,
+      style:{background:canSubmit?C.accent:C.border,color:canSubmit?"#09090b":C.textDim,
+        border:"none",borderRadius:6,padding:"9px 22px",fontSize:13,fontWeight:700,
+        cursor:canSubmit?"pointer":"not-allowed",fontFamily:"inherit"}},
+      loading?h("span",null,
+        h("span",{style:{display:"inline-block",animation:"spin 1s linear infinite",marginRight:6}},"⟳"),
+        loadingMsg||"Processing…"
+      ):(tab==="lease"&&inputMode==="pdf"&&pdfFile)?"🔍 Extract from PDF":"Extract Data"
+    ),
+
+    /* Error */
+    error&&h("div",{style:{color:C.red,fontSize:12,marginTop:12,background:C.red+"11",
+      padding:"10px 14px",borderRadius:6,lineHeight:1.5}},
+      h("b",null,"⚠ "),"  ",error
+    ),
+
+    /* Results */
+    result&&h("div",{style:{marginTop:16}},
+      h("div",{style:{color:C.green,fontWeight:700,fontSize:13,marginBottom:8}},
+        "✓ Found "+result.length+" record"+(result.length!==1?"s":"")+" — review before adding:"
+      ),
+      h("div",{style:{background:C.bg,borderRadius:6,padding:10,maxHeight:200,overflowY:"auto",
+        fontSize:10,color:C.textMid,fontFamily:"monospace",whiteSpace:"pre-wrap",marginBottom:12}},
+        JSON.stringify(result,null,2)
+      ),
+      h("div",{style:{display:"flex",gap:8}},
+        h(Btn,{onClick:()=>{onAdd(tab,result);onClose();}},"✓ Add to Dashboard"),
+        h(Btn,{onClick:()=>setResult(null),variant:"ghost"},"Re-parse")
+      )
+    )
+  );
+}
+
+/* ── Tenant Modal ── */
+function TenantModal({tenant,onClose,onSave,onDelete}){
+  const[f,setF]=useState({...tenant});
+  const[sp,setSp]=useState("");const[sa,setSa]=useState("");
+  const set=(k,v)=>setF(p=>({...p,[k]:v}));
+  const lbl=txt=>h("label",{style:{fontSize:10,fontWeight:700,color:C.textMid,marginBottom:4,display:"block",letterSpacing:"0.06em",textTransform:"uppercase"}},txt);
+  const sorted=[...(f.salesHistory||[])].sort((a,b)=>a.period.localeCompare(b.period));
+  function addSale(){if(!sp||!sa)return;const sh=[...(f.salesHistory||[]).filter(s=>s.period!==sp),{period:sp,amount:parseFloat(sa.replace(/[^0-9.]/g,""))}];sh.sort((a,b)=>a.period.localeCompare(b.period));set("salesHistory",sh);setSp("");setSa("");}
+  function doSave(){onSave({...f,sqft:f.sqft?parseInt(f.sqft):null,breakpointSales:f.breakpointSales?parseFloat(String(f.breakpointSales).replace(/[^0-9.]/g,"")):null,percentRent:f.percentRent?parseFloat(f.percentRent):null,annualBaseRent:f.annualBaseRent?parseFloat(String(f.annualBaseRent).replace(/[^0-9.]/g,"")):null});}
+  return h(Modal,{title:f.tenantName||"New Tenant",onClose,wide:true},
+    h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 20px"}},
+      ...[["Property","property","Westfield Plaza"],["Tenant Name","tenantName","Blue Anchor Café"],["Unit","unit","101"],["Sq Ft","sqft","1800"]].map(([l,k,ph])=>
+        h("div",{key:k,style:{marginBottom:12}},lbl(l),h(Inp,{value:f[k],onChange:v=>set(k,v),placeholder:ph}))
+      )
+    ),
+    h("div",{style:{marginBottom:12}},lbl("Sector / Use Category"),
+      h(Sel,{value:f.sector,onChange:v=>set("sector",v)},h("option",{value:""},"— Select —"),...SECTORS.map(s=>h("option",{key:s,value:s},s)))
+    ),
+    h("div",{style:{background:C.bg,borderRadius:8,padding:14,marginBottom:12}},
+      h("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:f.reportingRequired?12:0}},
+        h("input",{type:"checkbox",checked:!!f.reportingRequired,onChange:ev=>set("reportingRequired",ev.target.checked),style:{accentColor:C.accent,width:14,height:14}}),
+        h("label",{style:{fontSize:13,fontWeight:700,color:C.text,cursor:"pointer"}},"Sales Reporting Required")
+      ),
+      f.reportingRequired&&h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"0 14px"}},
+        h("div",{style:{marginBottom:10}},lbl("Frequency"),h(Sel,{value:f.frequency||"Monthly",onChange:v=>set("frequency",v)},...["Monthly","Quarterly","Annual"].map(x=>h("option",{key:x,value:x},x)))),
+        h("div",{style:{marginBottom:10}},lbl("Due Day"),h(Inp,{value:f.dueDayOfMonth,onChange:v=>set("dueDayOfMonth",v),placeholder:"15"})),
+        h("div",{style:{marginBottom:10}},lbl("Breakpoint ($)"),h(Inp,{value:f.breakpointSales,onChange:v=>set("breakpointSales",v),placeholder:"500000"})),
+        h("div",{style:{marginBottom:10}},lbl("% Rent Rate"),h(Inp,{value:f.percentRent,onChange:v=>set("percentRent",v),placeholder:"6"})),
+        h("div",{style:{marginBottom:10}},lbl("Annual Base Rent"),h(Inp,{value:f.annualBaseRent,onChange:v=>set("annualBaseRent",v),placeholder:"60000"})),
+        h("div",{style:{display:"flex",alignItems:"center",gap:6,paddingTop:18}},
+          h("input",{type:"checkbox",checked:!!f.naturalBreakpoint,onChange:ev=>set("naturalBreakpoint",ev.target.checked),style:{accentColor:C.accent}}),
+          h("label",{style:{fontSize:11,color:C.textMid,cursor:"pointer"}},"Natural Breakpoint")
+        )
+      )
+    ),
+    h("div",{style:{marginBottom:12}},lbl("Notes"),
+      h("textarea",{value:f.notes||"",onChange:ev=>set("notes",ev.target.value),style:{background:C.bg,border:`1px solid ${C.border}`,color:C.text,borderRadius:6,padding:"8px 11px",fontSize:12,fontFamily:"inherit",resize:"vertical",minHeight:48,width:"100%",outline:"none"}})
+    ),
+    h("div",{style:{background:C.bg,borderRadius:8,padding:14,marginBottom:18}},
+      h("div",{style:{fontWeight:700,fontSize:12,color:C.text,marginBottom:10}},"Sales History ("+sorted.length+" entries)"),
+      sorted.length>0&&h("div",{style:{maxHeight:140,overflowY:"auto",marginBottom:10}},
+        sorted.map((s,i)=>h("div",{key:i,style:{display:"flex",justifyContent:"space-between",padding:"5px 0",borderBottom:`1px solid ${C.border}22`,fontSize:12}},
+          h("span",{style:{color:C.textMid}},s.period),
+          h("div",{style:{display:"flex",gap:10,alignItems:"center"}},
+            h("span",{style:{fontWeight:700}},fmt(s.amount)),
+            h("button",{onClick:()=>set("salesHistory",(f.salesHistory||[]).filter((_,j)=>j!==i)),style:{background:"none",border:"none",color:C.red,cursor:"pointer",fontSize:14}},"×")
+          )
+        ))
+      ),
+      h("div",{style:{display:"flex",gap:8}},
+        h(Inp,{value:sp,onChange:setSp,placeholder:"2024-03 or 2024-Q2",style:{flex:1}}),
+        h(Inp,{value:sa,onChange:setSa,placeholder:"$42,000",style:{flex:1}}),
+        h(Btn,{onClick:addSale,variant:"ghost",style:{whiteSpace:"nowrap"}},"+ Add")
+      )
+    ),
+    h("div",{style:{display:"flex",justifyContent:"space-between"}},
+      h("div",{style:{display:"flex",gap:8}},h(Btn,{onClick:doSave},"Save"),h(Btn,{onClick:onClose,variant:"ghost"},"Cancel")),
+      tenant&&tenant.id&&h(Btn,{onClick:onDelete,variant:"danger"},"Delete")
+    )
+  );
+}
+
+function TH({children}){return h("th",{style:{padding:"9px 13px",textAlign:"left",fontWeight:700,fontSize:10,color:C.textMid,letterSpacing:"0.06em",textTransform:"uppercase",whiteSpace:"nowrap",borderBottom:`1px solid ${C.border}`}},children);}
+function TD({children,muted,style={}}){return h("td",{style:{padding:"10px 13px",color:muted?C.textMid:C.text,fontSize:12,...style}},children);}
+
+/* ══ MAIN APP ══ */
+function App(){
+  const[tenants,setTenants]=useState(()=>loadD()||DEMO);
+  const[view,setView]=useState("dashboard");
+  const[fProp,setFProp]=useState("All");
+  const[fSec,setFSec]=useState("All");
+  const[showAI,setShowAI]=useState(false);
+  const[editT,setEditT]=useState(null);
+  const[addNew,setAddNew]=useState(false);
+  const[importErr,setImportErr]=useState("");
+
+  useEffect(()=>saveD(tenants),[tenants]);
+
+  const props=["All",...Array.from(new Set(tenants.map(t=>t.property)))];
+  const secs=["All",...Array.from(new Set(tenants.map(t=>t.sector).filter(Boolean)))];
+  const filtered=tenants.filter(t=>(fProp==="All"||t.property===fProp)&&(fSec==="All"||t.sector===fSec));
+
+  function addAI(type,data){
+    if(type==="lease")setTenants(p=>[...p,...data.map(d=>({...d,id:"t"+Date.now()+Math.random(),salesHistory:[]}))]);
+    else setTenants(prev=>prev.map(t=>{const m=data.find(d=>d.tenantId===t.id||d.tenantName?.toLowerCase()===t.tenantName?.toLowerCase());if(!m)return t;const sh=[...t.salesHistory.filter(s=>s.period!==m.period),{period:m.period,amount:m.amount}];sh.sort((a,b)=>a.period.localeCompare(b.period));return{...t,salesHistory:sh};}));
+  }
+  function saveTenant(f){if(f.id)setTenants(t=>t.map(x=>x.id===f.id?f:x));else setTenants(t=>[...t,{...f,id:"t"+Date.now(),salesHistory:f.salesHistory||[]}]);setEditT(null);setAddNew(false);}
+  function deleteTenant(){setTenants(t=>t.filter(x=>x.id!==editT.id));setEditT(null);}
+
+  function importJSON(e){
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){setTenants(d);setImportErr("");}else setImportErr("Invalid file format.");}catch{setImportErr("Could not read file.");}};
+    reader.readAsText(file);
+  }
+
+  const totalS=filtered.reduce((s,t)=>s+ttm(t),0);
+  const totalPR=filtered.reduce((s,t)=>s+pctRent(t),0);
+  const totalBase=filtered.reduce((s,t)=>s+(t.annualBaseRent||0),0);
+  const totalSF=filtered.reduce((s,t)=>s+(t.sqft||0),0);
+  const portPSF=totalSF?totalS/totalSF:null;
+  const dueSoon=filtered.filter(t=>{const d=dU(nxtDue(t));return d!==null&&d<=30;});
+  const secData=SECTORS.map(s=>{const ts=filtered.filter(t=>t.sector===s);if(!ts.length)return null;const sales=ts.reduce((sum,t)=>sum+ttm(t),0);const sf=ts.reduce((sum,t)=>sum+(t.sqft||0),0);return{sector:s,count:ts.length,sales,salesPSF:sf?sales/sf:null,color:SC[s]};}).filter(Boolean).filter(d=>d.sales>0).sort((a,b)=>b.sales-a.sales);
+  const maxSec=secData[0]?.sales||1;
+
+  function StatCard({label,value,sub,color=C.accent}){
+    return h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"15px 18px"}},
+      h("div",{style:{fontSize:10,fontWeight:700,color:C.textDim,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:5}},label),
+      h("div",{style:{fontSize:22,fontWeight:800,color,letterSpacing:"-0.02em",marginBottom:3}},value),
+      sub&&h("div",{style:{fontSize:11,color:C.textDim}},sub)
+    );
+  }
+
+  const navBtn=(v,label)=>h("button",{onClick:()=>setView(v),style:{padding:"6px 16px",borderRadius:6,cursor:"pointer",fontSize:12,fontWeight:700,background:view===v?C.accent:"transparent",color:view===v?"#09090b":C.textMid,border:"none",fontFamily:"inherit"}},label);
+  const ss={background:C.card,border:`1px solid ${C.border}`,color:C.text,borderRadius:6,padding:"6px 10px",fontSize:11,fontFamily:"inherit",outline:"none"};
+
+  return h("div",{style:{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:"Georgia,serif"}},
+
+    /* header */
+    h("div",{style:{borderBottom:`1px solid ${C.border}`,background:C.surface,position:"sticky",top:0,zIndex:100}},
+      h("div",{style:{maxWidth:1280,margin:"0 auto",padding:"0 22px"}},
+        h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",paddingTop:14,paddingBottom:10,flexWrap:"wrap",gap:10}},
+          h("div",null,
+            h("div",{style:{fontSize:18,fontWeight:800,letterSpacing:"-0.03em"}},h("span",{style:{color:C.accent}},"◈ "),"PORTFOLIO SALES TRACKER"),
+            h("div",{style:{fontSize:10,color:C.textDim,letterSpacing:"0.05em",marginTop:2}},"Commercial Real Estate · Tenant Sales & Analytics")
+          ),
+          h("div",{style:{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}},
+            h("select",{value:fProp,onChange:ev=>setFProp(ev.target.value),style:ss},props.map(p=>h("option",{key:p},p))),
+            h("select",{value:fSec,onChange:ev=>setFSec(ev.target.value),style:ss},secs.map(s=>h("option",{key:s},s))),
+            h("button",{onClick:()=>setShowAI(true),style:{background:"transparent",color:C.text,border:`1px solid ${C.border}`,borderRadius:6,padding:"6px 12px",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}},"🤖 AI Import"),
+            h("button",{onClick:()=>exportJSON(tenants),style:{background:"transparent",color:C.text,border:`1px solid ${C.border}`,borderRadius:6,padding:"6px 12px",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}},"⬇ Export Data"),
+            h("label",{style:{background:"transparent",color:C.text,border:`1px solid ${C.border}`,borderRadius:6,padding:"6px 12px",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}},
+              "⬆ Import Data",h("input",{type:"file",accept:".json",onChange:importJSON,style:{display:"none"}})
+            ),
+            h("button",{onClick:()=>setAddNew(true),style:{background:C.accent,color:"#09090b",border:"none",borderRadius:6,padding:"6px 14px",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}},"+ Tenant")
+          )
+        ),
+        importErr&&h("div",{style:{color:C.red,fontSize:11,paddingBottom:8}},importErr),
+        h("div",{style:{display:"flex",gap:4,paddingBottom:1}},
+          ...["dashboard","analytics","tenants","compliance"].map(v=>navBtn(v,v.charAt(0).toUpperCase()+v.slice(1)))
+        )
+      )
+    ),
+
+    /* body */
+    h("div",{style:{maxWidth:1280,margin:"0 auto",padding:"22px"}},
+
+      /* ── DASHBOARD ── */
+      view==="dashboard"&&h("div",null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginBottom:20}},
+          h(StatCard,{label:"TTM Reported Sales",value:fmt(totalS),sub:filtered.filter(t=>t.salesHistory?.length).length+" tenants"}),
+          h(StatCard,{label:"Sales / Sq Ft",value:portPSF?"$"+portPSF.toFixed(0)+"/SF":"—",sub:totalSF?totalSF.toLocaleString()+" total SF":"No SF data"}),
+          h(StatCard,{label:"% Rent Due",value:fmt(totalPR),sub:"Above breakpoints",color:totalPR>0?C.green:C.textMid}),
+          h(StatCard,{label:"Base Rent",value:fmt(totalBase),sub:filtered.length+" tenants",color:C.blue}),
+          h(StatCard,{label:"Reports Due ≤30d",value:dueSoon.length,sub:dueSoon.length?dueSoon.map(t=>t.tenantName).join(", "):"All clear",color:dueSoon.length?C.orange:C.green})
+        ),
+        secData.length>0&&h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"18px 22px",marginBottom:18}},
+          h("div",{style:{fontWeight:800,fontSize:14,marginBottom:14}},"Sales by Sector"),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 36px"}},
+            secData.map(d=>h(SectorBar,{key:d.sector,label:d.sector,value:d.sales,max:maxSec,color:d.color,sub:d.salesPSF?"$"+d.salesPSF.toFixed(0)+"/SF · "+d.count+" tenant"+(d.count!==1?"s":""):d.count+" tenant"+(d.count!==1?"s":"")}))
+          )
+        ),
+        Array.from(new Set(filtered.map(t=>t.property))).map(prop=>{
+          const pts=filtered.filter(t=>t.property===prop);
+          return h("div",{key:prop,style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,marginBottom:16,overflow:"hidden"}},
+            h("div",{style:{padding:"12px 18px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}},
+              h("div",{style:{fontWeight:800,fontSize:14}},prop),
+              h("div",{style:{display:"flex",gap:20,fontSize:12,color:C.textMid}},
+                h("span",null,"TTM Sales ",h("b",{style:{color:C.text}},fmt(pts.reduce((s,t)=>s+ttm(t),0)))),
+                h("span",null,"% Rent ",h("b",{style:{color:C.green}},fmt(pts.reduce((s,t)=>s+pctRent(t),0)))),
+                h("span",null,pts.length+" tenants")
+              )
+            ),
+            h("div",{style:{overflowX:"auto"}},
+              h("table",null,
+                h("thead",null,h("tr",null,...["Tenant","Sector","Unit","Sq Ft","TTM Sales","$/SF","Occ Cost","YoY","MoM","% Rent","Trend"].map(x=>h(TH,{key:x},x)))),
+                h("tbody",null,pts.map(t=>{
+                  const s=ttm(t),pr=pctRent(t),oc=occ(t),pp=psf(t);
+                  return h("tr",{key:t.id,onClick:()=>setEditT(t),style:{borderBottom:`1px solid ${C.border}22`,cursor:"pointer"},
+                    onMouseEnter:ev=>ev.currentTarget.style.background=C.cardHover,onMouseLeave:ev=>ev.currentTarget.style.background="transparent"},
+                    h(TD,null,h("b",null,t.tenantName)),
+                    h(TD,null,t.sector?h(Tag,{color:SC[t.sector]||C.textMid,small:true},t.sector):h("span",{style:{color:C.textDim}},"—")),
+                    h(TD,{muted:true},t.unit),h(TD,{muted:true},t.sqft?t.sqft.toLocaleString():"—"),
+                    h(TD,null,h("b",{style:{color:s>0?C.text:C.textDim}},s>0?fmt(s):"No data")),
+                    h(TD,{muted:true},pp?"$"+pp.toFixed(0):"—"),
+                    h(TD,null,h(OccBar,{val:oc})),
+                    h(TD,null,h(GB,{val:yoy(t)})),h(TD,null,h(GB,{val:mom(t)})),
+                    h(TD,null,pr>0?h(Tag,{color:C.green},fmt(pr)):h("span",{style:{color:C.textDim}},"—")),
+                    h(TD,null,h(Spark,{data:[...t.salesHistory].sort((a,b)=>a.period.localeCompare(b.period)).slice(-12),color:SC[t.sector]||C.accent}))
+                  );
+                }))
+              )
+            )
+          );
+        })
+      ),
+
+      /* ── ANALYTICS ── */
+      view==="analytics"&&h("div",null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:20}},
+          h(StatCard,{label:"Portfolio Sales/SF",value:portPSF?"$"+portPSF.toFixed(0)+"/SF":"—",sub:totalSF.toLocaleString()+" total SF"}),
+          h(StatCard,{label:"Total % Rent",value:fmt(totalPR),sub:filtered.filter(t=>pctRent(t)>0).length+" tenants above breakpoint",color:C.green}),
+          h(StatCard,{label:"Avg Occ. Cost",value:fmtp(filtered.reduce((s,t,_,a)=>{const o=occ(t);return o?s+o/a.filter(x=>occ(x)!==null).length:s;},0)),sub:"Healthy: 8–15%",color:C.blue})
+        ),
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:18}},
+          filtered.filter(t=>t.salesHistory?.length>1).map(t=>
+            h("div",{key:t.id,style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"16px 18px"}},
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}},
+                h("div",null,h("div",{style:{fontWeight:800,fontSize:13}},t.tenantName),h("div",{style:{fontSize:10,color:C.textMid,marginTop:2}},t.property+" · "+t.unit+(t.sqft?" · "+t.sqft.toLocaleString()+" SF":""))),
+                h("div",{style:{display:"flex",gap:6,alignItems:"center"}},t.sector&&h(Tag,{color:SC[t.sector]||C.textMid,small:true},t.sector),h(GB,{val:yoy(t)}))
+              ),
+              h("div",{style:{display:"flex",gap:16,marginBottom:10}},
+                ...[["TTM",fmt(ttm(t)),C.text],["$/SF",psf(t)?"$"+psf(t).toFixed(0):"—",C.textMid],["Occ",fmtp(occ(t)),occ(t)<10?C.blue:occ(t)<15?C.green:occ(t)<20?C.orange:C.red]].map(([l,v,c])=>
+                  h("div",{key:l},h("div",{style:{fontSize:9,color:C.textDim,textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:2}},l),h("div",{style:{fontSize:13,fontWeight:700,color:c}},v))
+                )
+              ),
+              h(TrendChart,{t})
+            )
+          )
+        ),
+        h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden",marginBottom:14}},
+          h("div",{style:{padding:"12px 18px",borderBottom:`1px solid ${C.border}`}},h("div",{style:{fontWeight:800,fontSize:13}},"Occupancy Cost Ratio Ranking"),h("div",{style:{fontSize:10,color:C.textMid,marginTop:2}},"Total rent as % of reported sales · Healthy: 8–15%")),
+          h("div",{style:{overflowX:"auto"}},h("table",null,
+            h("thead",null,h("tr",null,...["Tenant","Property","Sector","TTM Sales","Base Rent","% Rent","Total Rent","Occ Cost %"].map(x=>h(TH,{key:x},x)))),
+            h("tbody",null,filtered.filter(t=>occ(t)!==null).sort((a,b)=>occ(b)-occ(a)).map(t=>{
+              const oc=occ(t),pr=pctRent(t),col=oc<8?C.blue:oc<15?C.green:oc<20?C.orange:C.red;
+              return h("tr",{key:t.id,onClick:()=>setEditT(t),style:{borderBottom:`1px solid ${C.border}22`,cursor:"pointer"},onMouseEnter:ev=>ev.currentTarget.style.background=C.cardHover,onMouseLeave:ev=>ev.currentTarget.style.background="transparent"},
+                h(TD,null,h("b",null,t.tenantName)),h(TD,{muted:true},t.property),
+                h(TD,null,t.sector?h(Tag,{color:SC[t.sector]||C.textMid,small:true},t.sector):"—"),
+                h(TD,null,fmt(ttm(t))),h(TD,{muted:true},fmt(t.annualBaseRent)),
+                h(TD,null,pr>0?h("span",{style:{color:C.green,fontWeight:700}},fmt(pr)):h("span",{style:{color:C.textDim}},"—")),
+                h(TD,null,h("b",null,fmt((t.annualBaseRent||0)+pr))),
+                h(TD,null,h("span",{style:{color:col,fontWeight:800,fontSize:14}},fmtp(oc)))
+              );
+            }))
+          ))
+        ),
+        h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden"}},
+          h("div",{style:{padding:"12px 18px",borderBottom:`1px solid ${C.border}`}},h("div",{style:{fontWeight:800,fontSize:13}},"Sales / Square Foot Ranking")),
+          h("table",null,
+            h("thead",null,h("tr",null,...["Tenant","Property","Sector","Sq Ft","TTM Sales","Sales/SF"].map(x=>h(TH,{key:x},x)))),
+            h("tbody",null,filtered.filter(t=>psf(t)!==null).sort((a,b)=>psf(b)-psf(a)).map((t,i)=>{
+              const pp=psf(t),col=i===0?C.accent:i<3?C.green:C.textMid;
+              return h("tr",{key:t.id,onClick:()=>setEditT(t),style:{borderBottom:`1px solid ${C.border}22`,cursor:"pointer"},onMouseEnter:ev=>ev.currentTarget.style.background=C.cardHover,onMouseLeave:ev=>ev.currentTarget.style.background="transparent"},
+                h(TD,null,h("b",null,t.tenantName)),h(TD,{muted:true},t.property),
+                h(TD,null,t.sector?h(Tag,{color:SC[t.sector]||C.textMid,small:true},t.sector):"—"),
+                h(TD,{muted:true},t.sqft?.toLocaleString()||"—"),h(TD,null,fmt(ttm(t))),
+                h(TD,null,h("span",{style:{color:col,fontWeight:800,fontSize:14}},"$"+pp.toFixed(0)+"/SF"))
+              );
+            }))
+          )
+        )
+      ),
+
+      /* ── TENANTS ── */
+      view==="tenants"&&h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:12}},
+        filtered.map(t=>{
+          const s=ttm(t),pr=pctRent(t),pp=psf(t),oc=occ(t),nd=nxtDue(t),days=dU(nd),col=SC[t.sector]||C.accent;
+          return h("div",{key:t.id,onClick:()=>setEditT(t),style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:16,cursor:"pointer",transition:"border-color 0.15s"},
+            onMouseEnter:ev=>ev.currentTarget.style.borderColor=col,onMouseLeave:ev=>ev.currentTarget.style.borderColor=C.border},
+            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}},
+              h("div",null,h("div",{style:{fontWeight:800,fontSize:14,marginBottom:2}},t.tenantName),h("div",{style:{fontSize:10,color:C.textMid}},t.property+" · "+t.unit+(t.sqft?" · "+t.sqft.toLocaleString()+" SF":""))),
+              t.sector&&h(Tag,{color:col,small:true},t.sector)
+            ),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:7,marginBottom:10}},
+              ...[["TTM Sales",s>0?fmt(s):"No data",s>0?C.text:C.textDim],["$/SF",pp?"$"+pp.toFixed(0):"—",C.textMid],["Occ %",oc?fmtp(oc):"—",oc?oc<10?C.blue:oc<15?C.green:oc<20?C.orange:C.red:C.textDim]].map(([l,v,c])=>
+                h("div",{key:l,style:{background:C.bg,borderRadius:6,padding:"7px 9px"}},h("div",{style:{fontSize:9,color:C.textDim,textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:2}},l),h("div",{style:{fontWeight:700,fontSize:12,color:c}},v))
+              )
+            ),
+            t.salesHistory?.length>1&&h(Spark,{data:[...t.salesHistory].sort((a,b)=>a.period.localeCompare(b.period)).slice(-10),color:col,w:260}),
+            t.reportingRequired&&nd&&h("div",{style:{display:"flex",justifyContent:"space-between",fontSize:10,color:C.textMid,marginTop:8,paddingTop:8,borderTop:`1px solid ${C.border}22`}},
+              h("span",null,"Next: "+fmtd(nd)),h(Tag,{color:days<=7?C.red:days<=30?C.orange:C.textDim,small:true},days+"d")
+            )
+          );
+        })
+      ),
+
+      /* ── COMPLIANCE ── */
+      view==="compliance"&&h("div",null,
+        h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden",marginBottom:16}},
+          h("div",{style:{padding:"12px 18px",borderBottom:`1px solid ${C.border}`}},h("div",{style:{fontWeight:800,fontSize:13}},"Reporting Schedule"),h("div",{style:{fontSize:10,color:C.textMid,marginTop:2}},"Sorted by next due date")),
+          h("div",{style:{overflowX:"auto"}},h("table",null,
+            h("thead",null,h("tr",null,...["Tenant","Property","Sector","Frequency","Due Day","Next Due","Days Away","Breakpoint","% Rate","Natural BP","Last Reported"].map(x=>h(TH,{key:x},x)))),
+            h("tbody",null,filtered.filter(t=>t.reportingRequired).sort((a,b)=>(dU(nxtDue(a))??999)-(dU(nxtDue(b))??999)).map(t=>{
+              const nd=nxtDue(t),days=dU(nd),last=[...t.salesHistory].sort((a,b)=>b.period.localeCompare(a.period))[0];
+              return h("tr",{key:t.id,onClick:()=>setEditT(t),style:{borderBottom:`1px solid ${C.border}22`,cursor:"pointer"},onMouseEnter:ev=>ev.currentTarget.style.background=C.cardHover,onMouseLeave:ev=>ev.currentTarget.style.background="transparent"},
+                h(TD,null,h("b",null,t.tenantName)),h(TD,{muted:true},t.property),
+                h(TD,null,t.sector?h(Tag,{color:SC[t.sector]||C.textMid,small:true},t.sector):"—"),
+                h(TD,null,h(Tag,{color:C.blue,small:true},t.frequency)),
+                h(TD,{muted:true},t.dueDayOfMonth?t.dueDayOfMonth+"th":"—"),h(TD,{muted:true},fmtd(nd)),
+                h(TD,null,days!==null?h(Tag,{color:days<=7?C.red:days<=30?C.orange:C.green,small:true},days+"d"):"—"),
+                h(TD,{muted:true},t.breakpointSales?fmt(t.breakpointSales):"—"),h(TD,{muted:true},t.percentRent?t.percentRent+"%":"—"),
+                h(TD,null,t.naturalBreakpoint?h(Tag,{color:C.accent,small:true},"Yes"):h("span",{style:{color:C.textDim}},"No")),
+                h(TD,null,last?h("span",{style:{fontSize:11}},h("span",{style:{color:C.textDim}},last.period)," ",h("b",null,fmt(last.amount))):h("span",{style:{color:C.textDim}},"None"))
+              );
+            }))
+          ))
+        ),
+        h("div",{style:{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden"}},
+          h("div",{style:{padding:"12px 18px",borderBottom:`1px solid ${C.border}`}},h("div",{style:{fontWeight:800,fontSize:13}},"Percentage Rent Summary")),
+          h("table",null,
+            h("thead",null,h("tr",null,...["Tenant","Property","TTM Sales","Breakpoint","Excess","% Rate","% Rent Due"].map(x=>h(TH,{key:x},x)))),
+            h("tbody",null,filtered.filter(t=>t.breakpointSales&&t.percentRent).map(t=>{
+              const s=ttm(t),ex=s>t.breakpointSales?s-t.breakpointSales:0,pr=pctRent(t);
+              return h("tr",{key:t.id,onClick:()=>setEditT(t),style:{borderBottom:`1px solid ${C.border}22`,cursor:"pointer"},onMouseEnter:ev=>ev.currentTarget.style.background=C.cardHover,onMouseLeave:ev=>ev.currentTarget.style.background="transparent"},
+                h(TD,null,h("b",null,t.tenantName)),h(TD,{muted:true},t.property),
+                h(TD,null,h("b",null,s>0?fmt(s):h("span",{style:{color:C.textDim}},"No data"))),
+                h(TD,{muted:true},fmt(t.breakpointSales)),
+                h(TD,null,ex>0?h("span",{style:{color:C.orange,fontWeight:700}},fmt(ex)):h("span",{style:{color:C.textDim}},"—")),
+                h(TD,{muted:true},t.percentRent+"%"),
+                h(TD,null,pr>0?h(Tag,{color:C.green},fmt(pr)):h("span",{style:{color:C.textDim}},"Below breakpoint"))
+              );
+            }))
+          )
+        )
+      )
+    ),
+
+    showAI&&h(AIModal,{onClose:()=>setShowAI(false),onAdd:addAI,existing:tenants}),
+    (editT||addNew)&&h(TenantModal,{
+      tenant:editT||{id:null,property:"",tenantName:"",unit:"",sqft:"",sector:"",reportingRequired:true,frequency:"Monthly",dueDayOfMonth:15,breakpointSales:"",percentRent:"",naturalBreakpoint:true,annualBaseRent:"",notes:"",salesHistory:[]},
+      onClose:()=>{setEditT(null);setAddNew(false);},
+      onSave:saveTenant,onDelete:deleteTenant
+    })
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
